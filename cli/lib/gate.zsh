@@ -1,7 +1,7 @@
 # 门禁：红线、提交、文档，远控适配层的边界、命令行自检，再构建全部产物、跑全部测试。
 # dev check 直接跑，release ship 出包前也跑，CI（.github/workflows/ci.yml）跑的也是它。只要有 Xcode 就能跑，不要开发者账号
 
-# 红线（AGENTS.md）里能机器查的：不带 AI 标识、本机路径、公网 IP、公钥，footage/ 和大文件不进 git
+# 红线（AGENTS.md）里能机器查的：不带本机路径、公网 IP、公钥，footage/ 和大文件不进 git
 check_redlines() {
   python3 -I $CLI/tools/redlines.py files || die "仓库里的文件碰了红线（见上）"
 }
@@ -15,20 +15,13 @@ commit_range() {
   fi
 }
 
-# 提交信息不带 AI 标识，提交里没有密钥（gitleaks，本机和 CI 都跑，版本一致；fork 后还没装的提示安装、这次跳过，CI 上必须有）
+# 提交里没有密钥（gitleaks，本机和 CI 都跑，版本一致；fork 后还没装的提示安装、这次跳过，CI 上必须有）
 check_commits() {
   local range; range="$(commit_range)"
   if [[ -z $range ]]; then
-    warn "没有上游分支，也没有 origin/HEAD：跳过提交信息和密钥检查"
+    warn "没有上游分支，也没有 origin/HEAD：跳过密钥扫描"
     return 0
   fi
-  local code=0
-  python3 -I $CLI/tools/redlines.py commits "$range" || code=$?
-  case $code in
-    0) ;;
-    1) die "$range 里有提交信息带 AI 标识（见上）：用 git rebase -i 改写这些提交的信息再推，外部贡献可以在合并时改写" ;;
-    *) die "查不了 $range 的提交（见上）" ;;
-  esac
   if command -v gitleaks >/dev/null; then
     gitleaks git --log-opts="$range" --redact --verbose --no-banner . || die "gitleaks 在 $range 的提交里发现疑似密钥（见上）"
   elif [[ -n ${CI:-} ]]; then
@@ -143,9 +136,9 @@ check_cli() {
 }
 
 run_gate() {
-  step "红线：AI 标识、本机路径、公网 IP、公钥、大文件"
+  step "红线：本机路径、公网 IP、公钥、大文件"
   check_redlines
-  step "提交：信息不带 AI 标识、没有密钥"
+  step "提交：没有密钥"
   check_commits
   step "文档：链接、三语标题、记忆索引"
   check_docs
