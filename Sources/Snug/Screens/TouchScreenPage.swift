@@ -64,6 +64,25 @@ struct TouchScreenPage: View {
                         Divider().padding(.leading, TouchTokens.Space.margin)
                         LinkRow(title: "分辨率", value: state.resolutionText(of: config)) { pages.open(.resolution) }
                     }
+                    if config.device.kind == .computer {
+                        Divider().padding(.leading, TouchTokens.Space.margin)
+                        HStack {
+                            Text("显示缩放")
+                            Spacer()
+                            Picker("显示缩放", selection: Binding(
+                                get: { config.displayScale ?? .oneHundred },
+                                set: { intents.setDisplayScale($0 == .oneHundred ? nil : $0) }
+                            )) {
+                                ForEach(DisplayScale.allCases) { scale in
+                                    Text(scale.title).tag(scale)
+                                }
+                            }
+                            .labelsHidden()
+                            .pickerStyle(.menu)
+                        }
+                        .padding(.horizontal, TouchTokens.Space.margin)
+                        .frame(minHeight: TouchTokens.Size.touchTarget)
+                    }
                 }
                 .card()
             }

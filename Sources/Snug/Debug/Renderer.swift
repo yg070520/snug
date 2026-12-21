@@ -68,6 +68,7 @@ final class RenderStub: AppIntents, TouchIntents, Navigation {
     func setScreenDevice(_ id: ScreenID, _ device: DeviceChoice) {}
     func setScreenFitRemote(_ id: ScreenID, _ remote: RemoteIdentity) {}
     func setScreenResolution(_ id: ScreenID, _ width: Int?) {}
+    func setScreenDisplayScale(_ id: ScreenID, _ scale: DisplayScale?) {}
     func setScreenBehavior(_ id: ScreenID, _ behavior: ScreenBehavior) {}
     func renameScreen(_ id: ScreenID, _ name: String) {}
     func setKeepScreensReady(_ on: Bool) {}
@@ -101,6 +102,7 @@ final class RenderStub: AppIntents, TouchIntents, Navigation {
     func setDevice(_ device: DeviceChoice) {}
     func setFitRemote(_ remote: RemoteIdentity) {}
     func setResolution(_ width: Int?) {}
+    func setDisplayScale(_ scale: DisplayScale?) {}
     func setBehavior(_ behavior: ScreenBehavior) {}
     func dismissScreen() {}
     func cancelMain() {}

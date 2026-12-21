@@ -176,6 +176,20 @@ struct ScreenDetailSheet: View {
                             }
                         }
                     }
+                    if screen.device.kind == .computer {
+                        LabeledContent("显示缩放") {
+                            Picker("显示缩放", selection: Binding(
+                                get: { screen.displayScale ?? .oneHundred },
+                                set: { intents.setScreenDisplayScale(id, $0 == .oneHundred ? nil : $0) }
+                            )) {
+                                ForEach(DisplayScale.allCases) { scale in
+                                    Text(scale.title).tag(scale)
+                                }
+                            }
+                            .labelsHidden()
+                            .pickerStyle(.menu)
+                        }
+                    }
                     LabeledContent {
                         Picker("模式", selection: Binding(get: { behavior }, set: { intents.setScreenBehavior(id, $0) })) {
                             ForEach(ScreenBehavior.allCases) { behavior in
@@ -235,9 +249,10 @@ struct ScreenDetailSheet: View {
         }
     }
 
-    /// 脚注里当场生效的几项：这块屏有的才写（「型号、适配远控、分辨率与模式」，电脑屏只有「型号与模式」）
+    /// 脚注里当场生效的几项：这块屏有的才写（手机、平板还有分辨率，电脑还有显示缩放）
     private static func instantItems(_ screen: ScreenConfig, resizable: Bool) -> String {
-        let items = ["型号"] + (ScreenPlan.adaptsToRemote(screen) ? ["适配远控"] : []) + (resizable ? ["分辨率"] : [])
+        let items = ["型号"] + (ScreenPlan.adaptsToRemote(screen) ? ["适配远控"] : [])
+            + (resizable ? ["分辨率"] : []) + (screen.device.kind == .computer ? ["显示缩放"] : [])
         return items.joined(separator: "、") + "与模式"
     }
 
