@@ -74,6 +74,14 @@ jobs:
       - name: 打 App（ad-hoc 签名，不要开发者账号）
         run: ./snug dev app
 
+      - name: 上传 App 产物
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: Snug-${{ matrix.xcode }}
+          path: .snug/build/Snug.app
+          if-no-files-found: error
+          retention-days: 14
+
       - name: 汇总
         if: always()
         env:
