@@ -7,6 +7,17 @@
 import CoreGraphics
 import Foundation
 
+public enum DisplayScale: Int, Codable, CaseIterable, Identifiable, Sendable {
+    case oneHundred = 100
+    case oneHundredTwentyFive = 125
+    case oneHundredFifty = 150
+    case oneHundredSeventyFive = 175
+    case twoHundred = 200
+
+    public var id: Int { rawValue }
+    public var title: String { String(rawValue) + "%" }
+}
+
 public struct ScreenConfig: Codable, Equatable, Sendable, Identifiable {
     public var id: ScreenID
     public var orientation: Orientation
@@ -17,6 +28,8 @@ public struct ScreenConfig: Codable, Equatable, Sendable, Identifiable {
     public var serials: [UInt32]
     /// 分辨率：用户选的基准宽度（点）；nil 用默认。没调过不写进配置，旧版读到的和以前一样
     public var baseWidth: Int?
+    /// 电脑显示缩放：百分比；nil 为 100%。只在电脑屏幕上生效
+    public var displayScale: DisplayScale?
     /// 模式：nil 按类别（见 ScreenPlan.behavior）。没拨过不写进配置；旧版不认这一项，照类别用（降级后再写盘会丢掉它）；
     /// 不认识的值（更新的版本加的）也按没拨过读，屏照旧留着
     public var behavior: ScreenBehavior?
@@ -24,7 +37,7 @@ public struct ScreenConfig: Codable, Equatable, Sendable, Identifiable {
     public var fitRemote: String?
 
     public init(id: ScreenID, orientation: Orientation, device: DeviceChoice, enabled: Bool = true, name: String, serials: [UInt32],
-                baseWidth: Int? = nil, fitRemote: String? = nil) {
+                baseWidth: Int? = nil, displayScale: DisplayScale? = nil, fitRemote: String? = nil) {
         self.id = id
         self.orientation = orientation
         self.device = device
@@ -32,6 +45,7 @@ public struct ScreenConfig: Codable, Equatable, Sendable, Identifiable {
         self.name = name
         self.serials = serials
         self.baseWidth = baseWidth
+        self.displayScale = displayScale
         self.fitRemote = fitRemote
     }
 
@@ -45,6 +59,7 @@ public struct ScreenConfig: Codable, Equatable, Sendable, Identifiable {
         name = try c.decode(String.self, forKey: .name)
         serials = try c.decode([UInt32].self, forKey: .serials)
         baseWidth = try c.decodeIfPresent(Int.self, forKey: .baseWidth)
+        displayScale = try? c.decodeIfPresent(DisplayScale.self, forKey: .displayScale)
         behavior = try? c.decodeIfPresent(ScreenBehavior.self, forKey: .behavior)
         fitRemote = try? c.decodeIfPresent(String.self, forKey: .fitRemote)
     }
@@ -55,6 +70,7 @@ public struct ScreenConfig: Codable, Equatable, Sendable, Identifiable {
         guard device != self.device else { return }
         self.device = device
         baseWidth = nil
+        displayScale = nil
     }
 
     /// 2.5 以前那块「Snug 手机屏」：名字、身份都不变，远控里看到的和以前一样

@@ -114,6 +114,33 @@ struct ConfigModelTests {
         #expect(read.screens[1].fitRemote == nil)
     }
 
+    @Test("电脑显示缩放：旧配置按 100%；新值原样存读，换型号回到默认")
+    func displayScale() throws {
+        let computer = DeviceChoice(model: "Apple MacBook Air 13 英寸（M4）",
+                                    screen: DeviceScreen(width: 956, height: 1470, notch: 33),
+                                    kind: .computer)
+        var c = AppConfig()
+        let screen = c.addScreen(orientation: .landscape, device: computer)!
+        #expect(screen.displayScale == nil)
+        var updated = screen
+        updated.displayScale = .twoHundred
+        c.screens.append(updated)
+        c.screens.removeAll { $0.id == screen.id }
+        c.screens.append(updated)
+        let data = try JSONEncoder().encode(c)
+        let read = try JSONDecoder().decode(AppConfig.self, from: data)
+        #expect(read.screens.contains { $0.id == updated.id && $0.displayScale == .twoHundred })
+
+        var changed = updated
+        changed.setDevice(computer)
+        #expect(changed.displayScale == .twoHundred)
+        let another = DeviceChoice(model: nil,
+                                   screen: DeviceScreen(width: 1080, height: 1920),
+                                   kind: .computer)
+        changed.setDevice(another)
+        #expect(changed.displayScale == nil)
+    }
+
     @Test("没有竖屏手机屏时，旧字段写成关着的默认手机：降级回 2.5 不会凭空多出一块屏")
     func legacyFieldsWithoutPhone() throws {
         var c = AppConfig()

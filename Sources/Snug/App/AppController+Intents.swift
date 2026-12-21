@@ -50,6 +50,12 @@ extension AppController: AppIntents {
         editScreen(id, "分辨率 → \(width.map { "\($0) 点宽" } ?? "默认")（\(fit(screen, after: change))）", change)
     }
 
+    func setScreenDisplayScale(_ id: ScreenID, _ scale: DisplayScale?) {
+        guard let screen = state.screen(id), screen.device.kind == .computer else { return }
+        let change: (inout ScreenConfig) -> Void = { $0.displayScale = scale }
+        editScreen(id, "显示缩放 → \(scale?.title ?? "100%")（\(fit(screen, after: change))）", change)
+    }
+
     /// 改完以后的比例和档位（记日志），和建屏走同一条路
     private func fit(_ screen: ScreenConfig, after change: (inout ScreenConfig) -> Void) -> ScreenFit {
         var next = screen
@@ -263,6 +269,7 @@ final class ScreenIntents: TouchIntents {
     func setDevice(_ device: DeviceChoice) { app.setScreenDevice(id, device) }
     func setFitRemote(_ remote: RemoteIdentity) { app.setScreenFitRemote(id, remote) }
     func setResolution(_ width: Int?) { app.setScreenResolution(id, width) }
+    func setDisplayScale(_ scale: DisplayScale?) { app.setScreenDisplayScale(id, scale) }
     func setBehavior(_ behavior: ScreenBehavior) { app.setScreenBehavior(id, behavior) }
     func dismissScreen() { desks.dismissScreen(id) }
     func cancelMain() { app.setMainScreen(nil) }
