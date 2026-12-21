@@ -59,7 +59,8 @@ public struct ScreenFit: Hashable, Sendable, CustomStringConvertible {
 
     /// 按型号、类别和这块屏的方向算。viewport：比例按哪家远控的画面区域（电脑不看）；
     /// width：用户在「分辨率」里选的基准宽度（nil 用默认），夹在默认档到默认的最宽一档之间（ScreenResolution 的范围就取自这里）；电脑不认
-    public init(device: DeviceScreen, kind: DeviceKind, orientation: Orientation, viewport: RemoteViewport, width chosen: Int? = nil) {
+    public init(device: DeviceScreen, kind: DeviceKind, orientation: Orientation, viewport: RemoteViewport, width chosen: Int? = nil,
+                displayScale: Int? = nil) {
         let short = Double(device.width), long = Double(device.height)
         switch (kind, orientation) {
         case (.phone, .portrait):
@@ -72,10 +73,15 @@ public struct ScreenFit: Hashable, Sendable, CustomStringConvertible {
             self.init(ratio: Self.ratio(device, kind, orientation, viewport), orientation: orientation,
                       width: Int((across / Self.tabletScale).rounded()), chosen: chosen)
         case (.computer, .landscape):
-            // 电脑的分辨率本来就是点（系统设置「显示器」里的那一档），照搬，和它本机看着一样大
-            self.init(ratio: (short - Double(device.notch ?? 0)) / long, orientation: .landscape, width: device.height)
+            let ratio = (short - Double(device.notch ?? 0)) / long
+            let nativeWidth = Double(device.height)
+            let scaledWidth = Int((nativeWidth / (Double(displayScale ?? 100).clamped(to: 100...200) / 100)).rounded())
+            self.init(ratio: ratio, orientation: .landscape, width: scaledWidth)
         case (.computer, .portrait):
-            self.init(ratio: long / short, orientation: .portrait, width: device.width)
+            let ratio = long / short
+            let nativeWidth = Double(device.width)
+            let scaledWidth = Int((nativeWidth / (Double(displayScale ?? 100).clamped(to: 100...200) / 100)).rounded())
+            self.init(ratio: ratio, orientation: .portrait, width: scaledWidth)
         }
     }
 
@@ -148,6 +154,17 @@ public struct ScreenFit: Hashable, Sendable, CustomStringConvertible {
         let base = (chosen ?? standard).clamped(to: standard...top)
         baseWidth = base
         widths = Self.ladder(from: base, through: min(base * 2, limit))
+    }
+
+    /// 电脑模式：按机型的逻辑分辨率和显示缩放取基准档，不套手机、平板的 2 倍门槛。
+    /// 每档仍由 CGVirtualDisplay 登记成 2 倍像素模式。
+    private init(ratio: Double, orientation: Orientation, width: Int) {
+        let ratio = ratio.clamped(to: orientation == .portrait ? Self.portraitRatios : Self.landscapeRatios)
+        self.ratio = ratio
+        let pixels = orientation == .portrait ? Self.portraitPixels : Self.landscapePixels
+        let limit = Int(min(pixels.width / 2, (pixels.height / 2 / ratio).rounded(.down)))
+        baseWidth = width.clamped(to: 1...limit)
+        widths = Self.ladder(from: baseWidth, through: min(baseWidth * 2, limit))
     }
 
     /// 登记的档位：从 from 起每 10 点一档，到 through 为止。恰好是另一档 2 倍少 1 点的那档不登记：

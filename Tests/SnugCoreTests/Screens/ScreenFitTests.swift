@@ -179,6 +179,22 @@ struct ScreenFitTests {
         #expect(tall.size(width: tall.baseWidth) == CGSize(width: 1080, height: 1920))
     }
 
+    @Test("电脑显示缩放：按百分比缩小逻辑分辨率，模式仍登记为 2 倍 HiDPI")
+    func computerDisplayScale() {
+        let air = DeviceScreen(width: 956, height: 1470, notch: 33)
+        let native = ScreenFit(device: air, kind: .computer, orientation: .landscape, viewport: toolbarViewport, displayScale: 100)
+        let doubled = ScreenFit(device: air, kind: .computer, orientation: .landscape, viewport: toolbarViewport, displayScale: 200)
+        #expect(native.baseWidth == 1470)
+        #expect(native.size(width: native.baseWidth) == CGSize(width: 1470, height: 923))
+        #expect(doubled.baseWidth == 735)
+        #expect(doubled.size(width: doubled.baseWidth) == CGSize(width: 735, height: 462))
+        for width in doubled.widths {
+            let size = doubled.size(width: width)
+            #expect(size.width * 2 <= ScreenFit.landscapePixels.width)
+            #expect(size.height * 2 <= ScreenFit.landscapePixels.height)
+        }
+    }
+
     @Test("装得下就不换（App 取整差一两点也算装得下）")
     func fits() {
         #expect(fit.width(toFit: baseArea, in: baseArea, at: 540) == 540)

@@ -128,6 +128,8 @@ protocol AppIntents: AnyObject, Sendable {
     func setScreenFitRemote(_ id: ScreenID, _ remote: RemoteIdentity)
     /// 分辨率（手机、平板）：选的基准宽度，nil 回到默认；屏在就马上换档位
     func setScreenResolution(_ id: ScreenID, _ width: Int?)
+    /// 电脑显示缩放：百分比，nil 按 100%
+    func setScreenDisplayScale(_ id: ScreenID, _ scale: DisplayScale?)
     /// 模式（触摸、桌面）：屏在用就先放回屏上的窗口再换
     func setScreenBehavior(_ id: ScreenID, _ behavior: ScreenBehavior)
     func renameScreen(_ id: ScreenID, _ name: String)
@@ -177,6 +179,8 @@ protocol TouchIntents: AnyObject, Sendable {
     func setDevice(_ device: DeviceChoice)
     /// 换这块屏的适配远控
     func setFitRemote(_ remote: RemoteIdentity)
+    /// 改这块屏的电脑显示缩放
+    func setDisplayScale(_ scale: DisplayScale?)
     /// 改这块屏的分辨率（nil 回到默认）
     func setResolution(_ width: Int?)
     /// 换这块屏的模式

@@ -39,7 +39,8 @@ public enum ScreenPlan {
     /// 配置里的一项 → 比例和档位（带上选的分辨率，按适配的那家远控）
     public static func fit(of screen: ScreenConfig, remotes: FitRemotes) -> ScreenFit {
         ScreenFit(device: screen.device.screen, kind: screen.device.kind, orientation: screen.orientation,
-                  viewport: remotes.remote(for: screen).viewport, width: screen.baseWidth)
+                  viewport: remotes.remote(for: screen).viewport, width: screen.baseWidth,
+                  displayScale: screen.displayScale?.rawValue)
     }
 
     /// 这块屏的分辨率范围（手机、平板才有），和建屏用同一个画面区域
