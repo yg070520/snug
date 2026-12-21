@@ -133,7 +133,7 @@ struct ConfigModelTests {
 
         var changed = updated
         changed.setDevice(computer)
-        #expect(changed.displayScale == nil)
+        #expect(changed.displayScale == .twoHundred)
         let another = DeviceChoice(model: nil,
                                    screen: DeviceScreen(width: 1080, height: 1920),
                                    kind: .computer)
